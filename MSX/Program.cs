@@ -97,11 +97,20 @@ app.Use(async (context, next) =>
     }
 });
 
+var contentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+contentTypeProvider.Mappings[".mkv"] = "video/x-matroska";
+contentTypeProvider.Mappings[".ts"] = "video/mp2t";
+contentTypeProvider.Mappings[".mts"] = "video/mp2t";
+contentTypeProvider.Mappings[".m2ts"] = "video/mp2t";
+contentTypeProvider.Mappings[".avi"] = "video/x-msvideo";
+contentTypeProvider.Mappings[".flv"] = "video/x-flv";
+
 // Serve files directly from the Downloads directory with range support (seeking)
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(downloadsFolder),
     RequestPath = "/media",
+    ContentTypeProvider = contentTypeProvider,
     ServeUnknownFileTypes = true // Permits .mkv, .ts, .m2ts, .torrent, etc.
 });
 
