@@ -90,16 +90,29 @@ else
     }
 }
 
-// Intercept pipeline response and log 404 Not Found to console
+// Request/response logging middleware (includes Range requests, aborted streams, 404s, and exceptions)
 app.Use(async (context, next) =>
 {
-    await next();
+    var sw = Stopwatch.StartNew();
+    var range = context.Request.Headers.Range.ToString();
+    var rangeInfo = string.IsNullOrEmpty(range) ? "" : $" Range={range}";
 
-    if (context.Response.StatusCode == StatusCodes.Status404NotFound)
+    try
     {
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"[404 Not Found] {context.Request.Method} {context.Request.Path}{context.Request.QueryString}");
+        await next();
+        sw.Stop();
+
+        var status = context.Response.StatusCode;
+        var aborted = context.RequestAborted.IsCancellationRequested ? " [Aborted]" : "";
+        Console.WriteLine($"[HTTP {status}] {context.Request.Method} {context.Request.Path}{context.Request.QueryString}{rangeInfo} ({sw.ElapsedMilliseconds}ms){aborted}");
+    }
+    catch (Exception ex)
+    {
+        sw.Stop();
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine($"[HTTP ERROR] {context.Request.Method} {context.Request.Path}{context.Request.QueryString}{rangeInfo} ({sw.ElapsedMilliseconds}ms): {ex.GetType().Name}: {ex.Message}");
         Console.ResetColor();
+        throw;
     }
 });
 
