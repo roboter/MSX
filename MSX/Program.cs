@@ -37,7 +37,18 @@ var startTime = DateTime.UtcNow;
 const string appVersion = "2.0.0";
 const string appName = "ServeMSX .NET";
 
-string configuredPath = mediaConfig.DownloadPath;
+string configuredPath = mediaConfig.DownloadPath?.Trim() ?? string.Empty;
+if (configuredPath == "~")
+{
+    configuredPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+}
+else if (configuredPath.StartsWith("~/") || configuredPath.StartsWith("~\\"))
+{
+    configuredPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        configuredPath[2..]
+    );
+}
 string downloadsFolder;
 
 // Log the exact configured path
