@@ -25,11 +25,21 @@ builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 builder.Services.Configure<MediaSettings>(
     builder.Configuration.GetSection(MediaSettings.SectionName));
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
+
 builder.Services.AddSingleton<TorrServerService>();
 builder.Services.AddSingleton<WebmarksService>();
 builder.Services.AddSingleton<CoverExtractorService>();
 
 var app = builder.Build();
+
+app.UseCors();
 
 var mediaConfig = builder.Configuration
     .GetSection(MediaSettings.SectionName)
